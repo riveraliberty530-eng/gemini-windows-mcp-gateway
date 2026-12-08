@@ -38,7 +38,7 @@ def call_tool(dispatcher: MCPDispatcher, name: str, arguments: dict) -> dict:
 
 class TestGatewayCore(unittest.TestCase):
     def setUp(self) -> None:
-        self.tmp = tempfile.TemporaryDirectory()
+        self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.workspace = Path(self.tmp.name)
         self.cfg = GatewayConfig()
         self.cfg.workspace.root = str(self.workspace)
@@ -240,8 +240,11 @@ class TestGatewayCore(unittest.TestCase):
         job_info = json.loads(start["result"]["content"][0]["text"])
         job_id = job_info["job_id"]
 
-        # Wait briefly for short command to exit
-        for _ in range(20):
+        # Wait for the short command to exit. PowerShell cold start on CI
+        # runners can take several seconds, so allow a generous deadline.
+        state = None
+        deadline = time.monotonic() + 60
+        while time.monotonic() < deadline:
             st = dispatcher.handle_message(
                 {
                     "jsonrpc": "2.0",
@@ -251,9 +254,20 @@ class TestGatewayCore(unittest.TestCase):
                 }
             )
             status = json.loads(st["result"]["content"][0]["text"])
-            if status["state"] == "exited":
+            state = status["state"]
+            if state == "exited":
                 break
-            time.sleep(0.2)
+            time.sleep(0.25)
+        if state != "exited":
+            dispatcher.handle_message(
+                {
+                    "jsonrpc": "2.0",
+                    "id": 23,
+                    "method": "tools/call",
+                    "params": {"name": "stop_background_job", "arguments": {"job_id": job_id}},
+                }
+            )
+        self.assertEqual(state, "exited")
 
         log = dispatcher.handle_message(
             {
@@ -423,7 +437,7 @@ class TestGatewayCore(unittest.TestCase):
 
 class TestHardening(unittest.TestCase):
     def setUp(self) -> None:
-        self.tmp = tempfile.TemporaryDirectory()
+        self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.workspace = Path(self.tmp.name)
         self.cfg = GatewayConfig()
         self.cfg.workspace.root = str(self.workspace)

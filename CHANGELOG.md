@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.0 (unreleased)
+## 1.1.0 (2026-12-08)
 
 Security
 - HTTP mode refuses to start without an auth token of at least 32 characters; there is no unauthenticated mode.

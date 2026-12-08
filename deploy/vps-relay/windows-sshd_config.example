@@ -1,0 +1,35 @@
+# ==============================================================================
+# Hardened Windows OpenSSH Server config template (sshd_config)
+# Path on Windows: %ProgramData%\ssh\sshd_config   (restart: Restart-Service sshd)
+#
+# Use a DEDICATED, NON-ADMINISTRATOR Windows account for the gateway. Members of the
+# Administrators group always use administrators_authorized_keys and get full control.
+# ==============================================================================
+
+# Listen only on the Tailscale address (replace with your node's 100.x address)
+ListenAddress <WINDOWS_TAILSCALE_IP>
+
+PubkeyAuthentication yes
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitEmptyPasswords no
+
+AllowUsers <RESTRICTED_GATEWAY_USER>
+AllowTcpForwarding no
+AllowAgentForwarding no
+AllowStreamLocalForwarding no
+PermitTunnel no
+X11Forwarding no
+GatewayPorts no
+
+AuthorizedKeysFile .ssh/authorized_keys
+# Required: the gateway stages large scripts over SFTP into %USERPROFILE%\.mcpgw
+Subsystem sftp sftp-server.exe
+
+# Match blocks must come last.
+Match User <RESTRICTED_GATEWAY_USER>
+    AuthorizedKeysFile __PROGRAMDATA__/ssh/gateway_authorized_keys
+
+# DefaultShell: either cmd.exe (Windows default) or PowerShell works. To use PowerShell:
+#   New-ItemProperty -Path "HKLM:\SOFTWARE\OpenSSH" -Name DefaultShell `
+#     -Value (Get-Command powershell.exe).Source -PropertyType String -Force

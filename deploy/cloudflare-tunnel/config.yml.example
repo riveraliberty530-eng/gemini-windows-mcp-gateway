@@ -1,0 +1,12 @@
+# Cloudflare Tunnel Configuration Template (Zero-VPS Option)
+# Copy to config.yml and replace placeholders. NEVER commit real credentials!
+
+tunnel: <YOUR_CLOUDFLARE_TUNNEL_ID>
+credentials-file: /path/to/<YOUR_CLOUDFLARE_TUNNEL_ID>.json
+
+ingress:
+  - hostname: mcp.example.com
+    service: http://127.0.0.1:8765
+    originRequest:
+      connectTimeout: 30s
+  - service: http_status:404

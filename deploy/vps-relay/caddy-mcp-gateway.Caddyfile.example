@@ -1,0 +1,35 @@
+# ==============================================================================
+# Caddy Reverse Proxy Template (automatic HTTPS via Let's Encrypt)
+# Replace mcp.example.com. The IP allowlist is optional defence in depth; the auth token
+# is the real control. CIDRs: take the "allow" lines from update-google-ips.sh output.
+# ==============================================================================
+
+mcp.example.com {
+    log {
+        output discard
+    }
+
+    @mcp_endpoint path_regexp mcp ^/mcp(/[A-Za-z0-9_-]+)?$
+
+    # Optional Google allowlist: uncomment and paste the generated CIDRs
+    # (one line: remote_ip <cidr> <cidr> ...). Requests from elsewhere get 403.
+    # @not_google not remote_ip <GOOGLE_CIDR_1> <GOOGLE_CIDR_2> ...
+    # respond @not_google 403
+
+    handle @mcp_endpoint {
+        request_body {
+            max_size 28MB
+        }
+        reverse_proxy 127.0.0.1:8765 {
+            flush_interval -1
+            transport http {
+                read_timeout 360s
+                write_timeout 360s
+            }
+        }
+    }
+
+    handle {
+        respond 404
+    }
+}

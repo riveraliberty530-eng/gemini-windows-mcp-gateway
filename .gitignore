@@ -1,0 +1,90 @@
+# ==============================================================================
+# Strict .gitignore — Prevent local configs, secrets, keys, logs, and caches
+# ==============================================================================
+
+# Real local configuration & secrets
+.env
+.env.*
+!.env.example
+config.json
+config.*.json
+!config.example.json
+secrets/
+*.local.json
+*.local.yaml
+*.local.yml
+
+# Private keys & certificates
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*
+known_hosts
+known_hosts.*
+authorized_keys
+
+# Reverse proxy / tunnel real runtime configs
+deploy/vps-relay/google-ips.conf
+deploy/vps-relay/*.conf
+!deploy/vps-relay/*.conf.example
+deploy/vps-relay/*.Caddyfile
+!deploy/vps-relay/*.Caddyfile.example
+deploy/vps-relay/*.service
+!deploy/vps-relay/*.service.example
+deploy/cloudflare-tunnel/config.yml
+deploy/cloudflare-tunnel/*.json
+
+# Workspace runtime data, logs, backups & temporary files
+workspace/
+logs/
+_backups/
+tmp/
+outputs/
+downloads/
+*.log
+*.bak
+*.pid
+*.lock
+
+# Python & packaging artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+*.egg-info/
+*.spec
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# More credential / artifact types (added in 1.1)
+*.ppk
+*.jks
+*.keystore
+*.kdbx
+.netrc
+_netrc
+.git-credentials
+.npmrc
+.pypirc
+*.sqlite
+*.sqlite3
+*.db
+*.exe
+*.sha256

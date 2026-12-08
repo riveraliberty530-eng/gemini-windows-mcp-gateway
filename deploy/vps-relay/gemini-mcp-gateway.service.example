@@ -1,0 +1,40 @@
+# ==============================================================================
+# systemd unit for running Gemini MCP Gateway on a Linux VPS relay
+# Copy to /etc/systemd/system/gemini-mcp-gateway.service and adjust paths/user.
+# Either `pip install .` in the checkout, or keep the PYTHONPATH line below.
+# ==============================================================================
+
+[Unit]
+Description=Gemini Windows MCP Gateway (VPS Relay)
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=<LINUX_SERVICE_USER>
+WorkingDirectory=/opt/gemini-mcp-gateway
+Environment=PYTHONPATH=/opt/gemini-mcp-gateway/src
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=/opt/gemini-mcp-gateway/.env
+ExecStart=/usr/bin/python3 -m gemini_mcp_gateway --transport http --config /opt/gemini-mcp-gateway/config.json
+Restart=always
+RestartSec=3
+
+# Hardening (the service only needs its checkout, its SSH key and ~/.ssh for known_hosts/ControlPath)
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/<LINUX_SERVICE_USER>/.ssh
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
